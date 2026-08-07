@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+    <script>
+      // Global guard for PDF.js polyfill issue
+      (function() {
+        if (typeof window !== 'undefined') {
+          try {
+            const nativeFetch = window.fetch;
+            // If fetch exists but is read-only (getter only), 
+            // we define a dummy setter to prevent "Cannot set property fetch" errors.
+            Object.defineProperty(window, 'fetch', {
+              get: function() { return nativeFetch; },
+              set: function(v) { 
+                console.warn('PDF.js or another library tried to overwrite window.fetch. Blocked to prevent crash.');
+              },
+              configurable: true,
+              enumerable: true
+            });
+          } catch (e) {
+            // If we can't redefine it, we just hope for the best
+            console.warn('Could not redefine fetch:', e);
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

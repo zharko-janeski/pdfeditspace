@@ -1,0 +1,6 @@
+{
+  "name": "PDF Master: Online Editor & Converter",
+  "description": "A powerful online PDF editor to edit text, images, and layout directly in your browser. Merge, split, and convert PDFs with ease.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
