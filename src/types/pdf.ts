@@ -9,21 +9,23 @@ export interface PDFModification {
   opacity?: number;
   isFlippedX?: boolean;
   isFlippedY?: boolean;
-  content?: string; // For text
-  dataUrl?: string; // For images
+  content?: string;
+  dataUrl?: string;
   fontSize?: number;
   color?: string;
   backgroundColor?: string;
   bold?: boolean;
   italic?: boolean;
-  fontFamily?: 'Helvetica' | 'Times-Roman' | 'Courier' | 'Arial' | 'Georgia' | 'Verdana' | 'Trebuchet MS';
+  fontFamily?: 'Helvetica' | 'Times-Roman' | 'Courier';
   shape?: 'square' | 'circle' | 'arrow';
   rotation?: number;
-  points?: { x: number, y: number }[]; // For brush/highlighter
+  points?: { x: number, y: number }[];
   startX?: number;
   startY?: number;
   endX?: number;
   endY?: number;
+  /** True when a brush stroke was made with the Erase tool (vs Draw brush). */
+  isErase?: boolean;
 }
 
 export interface PDFState {
@@ -33,3 +35,8 @@ export interface PDFState {
   modifications: PDFModification[];
   scale: number;
 }
+
+export type Tool = 'select' | 'text' | 'image' | 'whiteout' | 'brush' | 'draw' | 'highlighter';
+
+export type ConversionPhase = 'idle' | 'parsing' | 'structuring' | 'generating' | 'done';
+

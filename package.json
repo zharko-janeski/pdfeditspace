@@ -12,12 +12,8 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@google/genai": "^1.29.0",
     "@tailwindcss/vite": "^4.1.14",
-    "@types/canvas-confetti": "^1.9.0",
     "@vitejs/plugin-react": "^5.0.4",
-    "better-sqlite3": "^12.4.1",
-    "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "docx": "^9.6.1",
     "dotenv": "^17.2.3",
@@ -28,7 +24,7 @@
     "mammoth": "^1.12.0",
     "motion": "^12.23.24",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^2.16.105",
+    "pdfjs-dist": "^6.2.108",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.5.0",
