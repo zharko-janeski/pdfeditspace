@@ -46,21 +46,7 @@ export async function exportEditedPdf(
   // Process mods page by page
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];
-    const pageMods = modifications
-      .filter(m => m.pageIndex === i)
-      .slice()
-      .sort((a, b) => {
-        const rank = (m: typeof a) => {
-          if (m.type === 'whiteout' || (m.type === 'brush' && (m.isErase || (m.isErase == null && (m.color || '').toUpperCase() === '#FFFFFF')))) return 0;
-          if (m.type === 'highlighter') return 1;
-          if (m.type === 'brush') return 2;
-          if (m.type === 'shape' && m.shape !== 'arrow') return 3;
-          if (m.type === 'text' || m.type === 'image') return 4;
-          if (m.type === 'shape' && m.shape === 'arrow') return 5;
-          return 3;
-        };
-        return rank(a) - rank(b);
-      });
+    const pageMods = modifications.filter(m => m.pageIndex === i);
     if (pageMods.length === 0) continue;
   
     const viewport = pageViewports[i];

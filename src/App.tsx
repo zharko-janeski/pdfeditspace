@@ -1562,7 +1562,11 @@ export default function App() {
                   }}
                   onFinishUpdateMod={(id, updates) => {
                     setModifications(prev => {
-                      const next = prev.map(m => m.id === id ? { ...m, ...updates } : m);
+                      const idx = prev.findIndex(m => m.id === id);
+                      if (idx === -1) return prev;
+                      const updated = { ...prev[idx], ...updates };
+                      // Last edit on top: move finished item to end of the stack
+                      const next = [...prev.slice(0, idx), ...prev.slice(idx + 1), updated];
                       updateModifications(next);
                       return next;
                     });

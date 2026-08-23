@@ -105,10 +105,11 @@ export function PdfPage({
       
       {/* Modifications Layer */}
       <div className="absolute inset-0 pointer-events-none">
-        {modifications.map((mod) => (
+        {modifications.map((mod, index) => (
           <ModificationItem 
             key={mod.id} 
-            mod={mod} 
+            mod={mod}
+            stackIndex={index}
             scale={scale} 
             onUpdate={(updates) => onUpdateMod(mod.id, updates)}
             onFinishUpdate={(updates) => onFinishUpdateMod?.(mod.id, updates)}

@@ -3,23 +3,22 @@ import { Trash2, RotateCw } from 'lucide-react';
 import { cn, normalizePdfFontFamily } from '../lib/utils';
 import type { PDFModification, Tool } from '../types/pdf';
 
-/** Layer order: erase covers stay under annotations; arrows always near the top. */
-function getStackZIndex(mod: PDFModification, isSelected: boolean, isDrawingThis?: boolean): number {
-  if (isSelected || isDrawingThis) return 50;
-  if (mod.type === 'whiteout' || (mod.type === 'brush' && (mod.isErase || (mod.isErase == null && (mod.color || '').toUpperCase() === '#FFFFFF')))) {
-    return 5;
-  }
-  if (mod.type === 'highlighter') return 8;
-  if (mod.type === 'brush') return 12;
-  if (mod.type === 'shape' && mod.shape === 'arrow') return 40;
-  if (mod.type === 'shape') return 15;
-  if (mod.type === 'text' || mod.type === 'image') return 20;
-  return 10;
+/** Last edit on top: higher stackIndex paints above older mods. */
+function getStackZIndex(stackIndex: number, isSelected: boolean, isDrawingThis?: boolean): number {
+  if (isSelected || isDrawingThis) return 10000 + stackIndex;
+  return 10 + stackIndex;
+}
+
+/** Only Select can grab existing objects; drawing tools pass through to the page. */
+function canInteractWithMod(currentTool?: Tool, isDrawingThis?: boolean): boolean {
+  if (isDrawingThis) return true;
+  return currentTool === 'select' || currentTool == null;
 }
 
 export function ModificationItem({
   mod,
-  scale, 
+  scale,
+  stackIndex = 0,
   onUpdate, 
   onFinishUpdate,
   onDelete,
@@ -32,6 +31,7 @@ export function ModificationItem({
 }: { 
   mod: PDFModification, 
   scale: number,
+  stackIndex?: number,
   onUpdate: (updates: Partial<PDFModification>) => void,
   onFinishUpdate?: (updates: Partial<PDFModification>) => void,
   onDelete: () => void,
@@ -324,15 +324,17 @@ export function ModificationItem({
     };
   }, [isDragging, resizeDir, isRotating, movingPoint, dragStart, scale, onUpdate, mod.x, mod.y, mod.width, mod.height, mod.type, mod.shape, mod.rotation, mod.startX, mod.startY, mod.endX, mod.endY]);
 
+  const interactive = canInteractWithMod(currentTool, isDrawingThis);
+
   const style: React.CSSProperties = {
     position: 'absolute',
     left: mod.x * scale,
     top: mod.y * scale,
-    pointerEvents: 'auto',
+    pointerEvents: interactive ? 'auto' : 'none',
     touchAction: 'none',
     cursor: isDragging ? 'grabbing' : 'grab',
     border: isSelected ? '2px solid #2563eb' : '1px solid transparent',
-    zIndex: getStackZIndex(mod, isSelected, isDrawingThis),
+    zIndex: getStackZIndex(stackIndex, isSelected, isDrawingThis),
     width: (mod.width || (mod.type === 'text' ? 150 : 100)) * scale,
     height: (mod.height || (mod.type === 'text' ? 30 : 20)) * scale,
     transform: mod.type === 'shape' && mod.shape === 'arrow' ? undefined : `rotate(${mod.rotation || 0}deg)`,
@@ -476,8 +478,8 @@ export function ModificationItem({
           position: 'absolute',
           left: mod.x * scale,
           top: mod.y * scale,
-          pointerEvents: 'auto',
-          zIndex: getStackZIndex(mod, isSelected, isDrawingThis),
+          pointerEvents: interactive ? 'auto' : 'none',
+          zIndex: getStackZIndex(stackIndex, isSelected, isDrawingThis),
           width: (mod.width || 150) * scale,
           height: (mod.height || 30) * scale,
           minWidth: 40 * scale,
@@ -499,6 +501,7 @@ export function ModificationItem({
           transition: 'background-color 0.15s, border-color 0.15s, box-shadow 0.15s',
         }}
         onPointerDown={(e) => {
+          if (!interactive) return;
           e.stopPropagation();
           onSelect(mod.id);
           if (!isTyping) {
@@ -605,7 +608,7 @@ export function ModificationItem({
           outline: 'none',
           borderRadius: mod.shape === 'circle' ? '50%' : '0',
           overflow: 'visible',
-          pointerEvents: (currentTool !== 'select' && !isSelected && !appIsDrawing) ? 'none' : 'auto'
+          pointerEvents: interactive ? 'auto' : 'none',
         }} 
         onPointerDown={handleMouseDown}
         onClick={handleClick}
@@ -711,8 +714,8 @@ export function ModificationItem({
           top: 0,
           width: '100%',
           height: '100%',
-          pointerEvents: isSelected ? 'auto' : 'none',
-          zIndex: getStackZIndex(mod, isSelected, isDrawingThis),
+          pointerEvents: interactive && isSelected ? 'auto' : 'none',
+          zIndex: getStackZIndex(stackIndex, isSelected, isDrawingThis),
         }}
         onClick={handleClick}
       >
