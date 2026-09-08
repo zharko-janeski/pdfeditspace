@@ -3,9 +3,13 @@ import { Trash2, RotateCw } from 'lucide-react';
 import { cn, normalizePdfFontFamily } from '../lib/utils';
 import type { PDFModification, Tool } from '../types/pdf';
 
-/** Last edit on top: higher stackIndex paints above older mods. */
+/**
+ * Last edit on top: higher stackIndex paints above older mods.
+ * The selected band stays below modal overlays (z-9999) so dialogs are never
+ * covered by the annotation being edited.
+ */
 function getStackZIndex(stackIndex: number, isSelected: boolean, isDrawingThis?: boolean): number {
-  if (isSelected || isDrawingThis) return 10000 + stackIndex;
+  if (isSelected || isDrawingThis) return 5000 + stackIndex;
   return 10 + stackIndex;
 }
 

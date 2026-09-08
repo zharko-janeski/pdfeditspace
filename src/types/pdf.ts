@@ -40,3 +40,10 @@ export type Tool = 'select' | 'text' | 'image' | 'whiteout' | 'brush' | 'draw' |
 
 export type ConversionPhase = 'idle' | 'parsing' | 'structuring' | 'generating' | 'done';
 
+/**
+ * 'layout' pins every block where it sat in the PDF, so the Word file looks like
+ * the original but blocks do not reflow. 'flow' produces ordinary paragraphs that
+ * are easier to rewrite but look plainer.
+ */
+export type PdfToWordMode = 'layout' | 'flow';
+

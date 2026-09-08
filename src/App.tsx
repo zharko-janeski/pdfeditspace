@@ -21,7 +21,7 @@ import {
   type PdfToWordLimitHit,
 } from './lib/pdfToWordLimits';
 import { convertWordToPdf } from './lib/wordToPdf';
-import { exportEditedPdf } from './lib/pdfExport';
+import { buildEditedPdfBytes, exportEditedPdf } from './lib/pdfExport';
 import { mergePdfs, splitPdf, rotatePdf } from './lib/pdfOperations';
 import { ToolButton } from './components/ToolButton';
 import { ActionButton } from './components/ActionButton';
@@ -31,7 +31,7 @@ import { AdSlot } from './components/AdSlot';
 import { CookieConsent } from './components/CookieConsent';
 import { hasAnalyticsConsent } from './lib/cookieConsent';
 import { trackPageView } from './lib/analytics';
-import type { PDFModification, Tool } from './types/pdf';
+import type { PDFModification, PdfToWordMode, Tool } from './types/pdf';
 
 export default function App() {
   const [infoPage, setInfoPage] = useState<InfoPageId | null>(() =>
@@ -151,6 +151,9 @@ export default function App() {
   const [newPdfModal, setNewPdfModal] = useState<'none' | 'save' | 'confirm'>('none');
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [proLimitHit, setProLimitHit] = useState<PdfToWordLimitHit | null>(null);
+  const [pendingWordConversion, setPendingWordConversion] = useState<
+    { doc: pdfjsLib.PDFDocumentProxy; name: string } | null
+  >(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -219,16 +222,49 @@ export default function App() {
       return;
     }
 
-    await convertPdfToWord(
-      docToConvert,
-      originalName,
-      {
-        setIsConverting: setIsConvertingPdfToWord,
-        setPhase: setConversionPhase,
-        setProgress: setConversionProgress,
-        setMessage: setConversionMessage,
-      },
-    );
+    setPendingWordConversion({ doc: docToConvert, name: originalName });
+  };
+
+  const startPdfToWordConversion = async (mode: PdfToWordMode) => {
+    const pending = pendingWordConversion;
+    if (!pending || isConvertingPdfToWord) return;
+
+    setPendingWordConversion(null);
+    let editedLoadingTask: ReturnType<typeof pdfjsLib.getDocument> | null = null;
+
+    try {
+      let docToConvert = pending.doc;
+
+      if (file && modifications.length > 0) {
+        setIsConvertingPdfToWord(true);
+        setConversionPhase('parsing');
+        setConversionProgress(2);
+        setConversionMessage('Applying your PDF edits before conversion...');
+
+        const editedBytes = await buildEditedPdfBytes(file, modifications, pageViewports);
+        editedLoadingTask = pdfjsLib.getDocument({ data: editedBytes });
+        docToConvert = await editedLoadingTask.promise;
+      }
+
+      await convertPdfToWord(
+        docToConvert,
+        pending.name,
+        {
+          setIsConverting: setIsConvertingPdfToWord,
+          setPhase: setConversionPhase,
+          setProgress: setConversionProgress,
+          setMessage: setConversionMessage,
+        },
+        { mode, modifications },
+      );
+    } catch (error) {
+      console.error('Could not prepare edited PDF for Word conversion:', error);
+      alert(`PDF to Word conversion failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      setIsConvertingPdfToWord(false);
+      setConversionPhase('idle');
+    } finally {
+      await editedLoadingTask?.destroy();
+    }
   };
 
   const handleAndConvertPdf = async (pdfFile: File) => {
@@ -400,6 +436,27 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [undo, redo, selectedModId, tool]);
+
+  // Opening any dialog finishes the edit in progress, so nothing stays "active" behind it.
+  useEffect(() => {
+    if (!selectedModId) return;
+    const dialogOpen =
+      !!pendingWordConversion ||
+      !!proLimitHit ||
+      !!infoPage ||
+      isConvertingPdfToWord ||
+      mobileMoreOpen ||
+      newPdfModal !== 'none';
+    if (dialogOpen) setSelectedModId(null);
+  }, [
+    selectedModId,
+    pendingWordConversion,
+    proLimitHit,
+    infoPage,
+    isConvertingPdfToWord,
+    mobileMoreOpen,
+    newPdfModal,
+  ]);
 
   useEffect(() => {
     const handleWindowMouseUp = () => {
@@ -718,6 +775,52 @@ export default function App() {
             <div className="flex justify-between w-full text-[11px] text-[#86868B]">
               <span className="uppercase tracking-wide">{conversionPhase}</span>
               <span>{conversionProgress}%</span>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* PDF to Word output style picker */}
+      {pendingWordConversion && !isConvertingPdfToWord && (
+        <div className="fixed inset-0 bg-black/35 z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-lg border border-[#D2D2D7]">
+            <h3 className="text-base font-semibold text-[#1D1D1F] mb-1">Choose your Word file style</h3>
+            <p className="text-sm text-[#86868B] mb-5 leading-relaxed">
+              Converted files usually need a little editing in Word. Pick what matters most to you.
+            </p>
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => startPdfToWordConversion('layout')}
+                className="w-full text-left border border-[#D2D2D7] hover:border-[#1D1D1F] hover:bg-[#F5F5F7] rounded-md p-4 transition-colors"
+              >
+                <span className="block text-sm font-medium text-[#1D1D1F] mb-1">
+                  Keep layout
+                </span>
+                <span className="block text-[13px] text-[#86868B] leading-relaxed">
+                  Looks like the original. Best for invoices, forms and certificates.
+                  Text sits in fixed boxes, so you may need to move them while editing.
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => startPdfToWordConversion('flow')}
+                className="w-full text-left border border-[#D2D2D7] hover:border-[#1D1D1F] hover:bg-[#F5F5F7] rounded-md p-4 transition-colors"
+              >
+                <span className="block text-sm font-medium text-[#1D1D1F] mb-1">
+                  Editable text
+                </span>
+                <span className="block text-[13px] text-[#86868B] leading-relaxed">
+                  Normal paragraphs that reflow as you type. Best for letters, CVs and
+                  reports you plan to rewrite. Looks plainer than the original.
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingWordConversion(null)}
+                className="w-full text-[#86868B] hover:text-[#1D1D1F] py-2 text-sm font-medium transition-colors"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </div>

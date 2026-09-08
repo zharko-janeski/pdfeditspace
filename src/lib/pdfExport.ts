@@ -5,11 +5,11 @@ import type { PageViewport } from './pdfjsSetup';
 import { hexToRgb } from './pdfColors';
 import { normalizePdfFontFamily } from './utils';
 
-export async function exportEditedPdf(
+export async function buildEditedPdfBytes(
   file: File,
   modifications: PDFModification[],
   pageViewports: Record<number, PageViewport>,
-): Promise<void> {
+): Promise<Uint8Array> {
   const existingPdfBytes = await file.arrayBuffer();
   const pdfLibDoc = await PDFDocument.load(existingPdfBytes);
   const pages = pdfLibDoc.getPages();
@@ -236,7 +236,15 @@ export async function exportEditedPdf(
     }
   }
   
-  const pdfBytes = await pdfLibDoc.save();
+  return pdfLibDoc.save();
+}
+
+export async function exportEditedPdf(
+  file: File,
+  modifications: PDFModification[],
+  pageViewports: Record<number, PageViewport>,
+): Promise<void> {
+  const pdfBytes = await buildEditedPdfBytes(file, modifications, pageViewports);
   const blob = new Blob([pdfBytes], { type: 'application/pdf' });
   saveAs(blob, `edited_${file.name || 'document.pdf'}`);
   console.log('Export finished successfully');
