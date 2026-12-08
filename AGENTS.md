@@ -1,8 +1,8 @@
-# PDF Pagekit — Agent Onboarding
+# PDFEditSpace — Agent Onboarding
 
 ## What this app is
 
-**PDF Pagekit: Online Editor & Converter** is a browser-based PDF editor and converter. Users open a PDF (or convert a Word file), annotate it in the browser, then download an edited PDF or convert between PDF and Word.
+**PDFEditSpace: Online Editor & Converter** is a browser-based PDF editor and converter. Users open a PDF (or convert a Word file), annotate it in the browser, then download an edited PDF or convert between PDF and Word.
 
 Product name lives in `metadata.json` and `index.html`. The npm package name `react-example` is a leftover scaffold — ignore it.
 

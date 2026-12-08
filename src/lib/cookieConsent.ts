@@ -1,7 +1,7 @@
 export type CookieConsentChoice = 'all' | 'necessary';
 
-const STORAGE_KEY = 'pdfpagekit-cookie-consent';
-export const COOKIE_CONSENT_EVENT = 'pdfpagekit-cookie-consent';
+const STORAGE_KEY = 'pdfeditspace-cookie-consent';
+export const COOKIE_CONSENT_EVENT = 'pdfeditspace-cookie-consent';
 
 export function getCookieConsent(): CookieConsentChoice | null {
   if (typeof window === 'undefined') return null;

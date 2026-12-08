@@ -1,4 +1,4 @@
-# PDF Pagekit
+# PDFEditSpace
 
 **Online PDF editor and converter** — edit, merge, split, rotate, and convert between PDF and Word in your browser. Files are processed on your device.
 

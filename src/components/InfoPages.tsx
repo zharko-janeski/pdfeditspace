@@ -5,7 +5,7 @@ import { PDF_TO_WORD_MAX_PAGES } from '../lib/pdfToWordLimits';
 export type InfoPageId = 'usage' | 'terms' | 'privacy';
 
 export const INFO_PAGES: { id: InfoPageId; path: string; label: string; title: string }[] = [
-  { id: 'usage', path: '/usage', label: 'How to use', title: 'How to use PDF Pagekit' },
+  { id: 'usage', path: '/usage', label: 'How to use', title: 'How to use PDFEditSpace' },
   { id: 'terms', path: '/terms', label: 'Terms', title: 'Terms of Use' },
   { id: 'privacy', path: '/privacy', label: 'Privacy', title: 'Privacy Policy' },
 ];
@@ -66,13 +66,13 @@ function TermsContent() {
     <>
       <Section title="1. Acceptance">
         <p>
-          &quot;PDF Pagekit&quot; and &quot;this website&quot; mean the PDF Pagekit website and the tools provided on it.
+          &quot;PDFEditSpace&quot; and &quot;this website&quot; mean the PDFEditSpace website and the tools provided on it.
           By using this website, you agree to these Terms of Use. If you do not agree, do not use this website.
         </p>
       </Section>
       <Section title="2. The website">
         <p>
-          PDF Pagekit provides browser-based tools on this website to view, edit, merge, split, rotate, and convert PDF and Word documents.
+          PDFEditSpace provides browser-based tools on this website to view, edit, merge, split, rotate, and convert PDF and Word documents.
           Features may change, and some capabilities are offered as beta.
         </p>
       </Section>
@@ -91,7 +91,7 @@ function TermsContent() {
       </Section>
       <Section title="5. Limitation of liability">
         <p>
-          To the maximum extent permitted by law, PDF Pagekit and its operators are not responsible for anything arising
+          To the maximum extent permitted by law, PDFEditSpace and its operators are not responsible for anything arising
           from your use of this website - including conversion mistakes, data loss, errors, downtime, or loss of data,
           profits, or business. Use is at your own risk. If you do not accept this, do not use this website.
         </p>
@@ -177,7 +177,7 @@ export function InfoPageView({
       <div className="min-h-full max-w-2xl mx-auto px-6 py-10">
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#86868B] mb-1">PDF Pagekit</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#86868B] mb-1">PDFEditSpace</p>
             <h1 className="text-2xl font-bold text-[#1D1D1F]">{meta.title}</h1>
           </div>
           <button
