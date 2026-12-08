@@ -177,7 +177,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const base = 'PDFEditSpace';
+    const base = 'PDF EditSpace';
     if (!infoPage) {
       document.title = `${base}: Online Editor & Converter`;
       return;
@@ -926,7 +926,7 @@ export default function App() {
             <FileText size={24} />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">PDFEditSpace</h1>
+            <h1 className="text-lg font-semibold tracking-tight">PDF EditSpace</h1>
             <p className="text-xs text-[#86868B]">Professional PDF Editor</p>
           </div>
         </div>
