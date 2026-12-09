@@ -64,6 +64,7 @@ function UsageContent() {
 function TermsContent() {
   return (
     <>
+      <p className="text-sm text-[#86868B] mb-6">Last updated: May 8, 2026</p>
       <Section title="1. Acceptance">
         <p>
           &quot;PDF EditSpace&quot; and &quot;this website&quot; mean the PDF EditSpace website and the tools provided on it.
@@ -111,7 +112,7 @@ function TermsContent() {
       <Section title="8. Changes">
         <p>
           We may update these Terms. Continued use after changes means you accept the updated Terms.
-          If you have questions, contact the site operator through the channels published on this website.
+          If you have questions, use the Contact page on this website.
         </p>
       </Section>
     </>
@@ -121,6 +122,7 @@ function TermsContent() {
 function PrivacyContent() {
   return (
     <>
+      <p className="text-sm text-[#86868B] mb-6">Last updated: May 8, 2026</p>
       <Section title="1. Document processing">
         <p>
           Editing, merge, split, rotate, and most conversions on this website are designed to run in your browser.
@@ -130,10 +132,43 @@ function PrivacyContent() {
       </Section>
       <Section title="2. Cookies, analytics, and ads">
         <p>
-          This website uses essential cookies to function. With your consent, we also use Google Analytics to
-          understand traffic and tool usage, and Google AdSense to show one ad in the sidebar. We do not analyze
-          your uploaded document contents for advertising. You can accept or reject non-essential cookies using
-          the banner when you first visit.
+          This website uses essential storage to remember cookie choices. With your consent, we may use Google
+          Analytics to understand traffic and tool usage, and Google AdSense to show ads (for example one sidebar unit).
+          We do not analyze your document contents for advertising. You can accept or reject non-essential cookies
+          using the banner when you first visit.
+        </p>
+        <p>
+          Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to
+          this website or other websites. Google&apos;s use of advertising cookies enables it and its partners to
+          serve ads based on visits to this and/or other sites. You may opt out of personalized advertising by
+          visiting{' '}
+          <a
+            className="text-blue-600 hover:underline"
+            href="https://adssettings.google.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Ads Settings
+          </a>
+          {' '}or{' '}
+          <a
+            className="text-blue-600 hover:underline"
+            href="https://www.aboutads.info"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            aboutads.info
+          </a>
+          . Learn more about{' '}
+          <a
+            className="text-blue-600 hover:underline"
+            href="https://policies.google.com/technologies/partner-sites"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            how Google uses data when you use our partners&apos; sites or apps
+          </a>
+          .
         </p>
       </Section>
       <Section title="3. What we do not do">
@@ -227,10 +262,18 @@ export function InfoPageView({
 export function InfoFooterLinks({
   className,
   onNavigate,
+  onNavigatePath,
 }: {
   className?: string;
   onNavigate: (id: InfoPageId) => void;
+  onNavigatePath?: (path: string) => void;
 }) {
+  const extra = [
+    { path: '/about', label: 'About' },
+    { path: '/contact', label: 'Contact' },
+    { path: '/blog', label: 'Blog' },
+  ];
+
   return (
     <nav className={className} aria-label="Legal and help">
       {INFO_PAGES.map((p, i) => (
@@ -248,6 +291,22 @@ export function InfoFooterLinks({
           </a>
         </React.Fragment>
       ))}
+      {onNavigatePath &&
+        extra.map((p) => (
+          <React.Fragment key={p.path}>
+            <span className="text-[#D2D2D7] mx-1.5">·</span>
+            <a
+              href={p.path}
+              className="hover:text-[#1D1D1F] transition-colors"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigatePath(p.path);
+              }}
+            >
+              {p.label}
+            </a>
+          </React.Fragment>
+        ))}
     </nav>
   );
 }

@@ -26,16 +26,28 @@ import { mergePdfs, splitPdf, rotatePdf } from './lib/pdfOperations';
 import { ToolButton } from './components/ToolButton';
 import { ActionButton } from './components/ActionButton';
 import { PdfPage } from './components/PdfPage';
-import { InfoPageView, InfoFooterLinks, pathToInfoPage, INFO_PAGES, type InfoPageId } from './components/InfoPages';
+import { InfoPageView, InfoFooterLinks, type InfoPageId } from './components/InfoPages';
+import { SeoPageLayout } from './components/SeoPageLayout';
+import { BlogIndexPage } from './components/BlogIndex';
+import { NotFoundPage } from './components/NotFoundPage';
+import { HomeSeoIntro } from './components/HomeSeoIntro';
 import { AdSlot } from './components/AdSlot';
 import { CookieConsent } from './components/CookieConsent';
 import { hasAnalyticsConsent } from './lib/cookieConsent';
 import { trackPageView } from './lib/analytics';
+import { applyDocumentMeta } from './lib/seo';
+import {
+  metaForRoute,
+  parseToolQuery,
+  resolveRoute,
+  type AppRoute,
+} from './lib/routes';
+import type { CtaAction } from './content/seoPages';
 import type { PDFModification, PdfToWordMode, Tool } from './types/pdf';
 
 export default function App() {
-  const [infoPage, setInfoPage] = useState<InfoPageId | null>(() =>
-    typeof window !== 'undefined' ? pathToInfoPage(window.location.pathname) : null,
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined' ? resolveRoute(window.location.pathname) : { kind: 'home' },
   );
   const [file, setFile] = useState<File | null>(null);
   const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
@@ -159,37 +171,49 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const syncFromPath = () => setInfoPage(pathToInfoPage(window.location.pathname));
+    const syncFromPath = () => setRoute(resolveRoute(window.location.pathname));
     window.addEventListener('popstate', syncFromPath);
     return () => window.removeEventListener('popstate', syncFromPath);
   }, []);
 
-  const openInfoPage = useCallback((id: InfoPageId) => {
-    const meta = INFO_PAGES.find(p => p.id === id);
-    if (!meta) return;
-    window.history.pushState({}, '', meta.path);
-    setInfoPage(id);
+  const navigateTo = useCallback((path: string) => {
+    window.history.pushState({}, '', path);
+    setRoute(resolveRoute(path));
   }, []);
 
-  const closeInfoPage = useCallback(() => {
+  const openInfoPage = useCallback((id: InfoPageId) => {
+    navigateTo(`/${id}`);
+  }, [navigateTo]);
+
+  const closeOverlay = useCallback(() => {
     window.history.pushState({}, '', '/');
-    setInfoPage(null);
+    setRoute({ kind: 'home' });
   }, []);
+
+  const [pendingToolAction, setPendingToolAction] = useState<CtaAction | null>(null);
+
+  const queueToolAction = useCallback((action: CtaAction) => {
+    closeOverlay();
+    setPendingToolAction(action);
+  }, [closeOverlay]);
 
   useEffect(() => {
-    const base = 'PDF EditSpace';
-    if (!infoPage) {
-      document.title = `${base}: Online Editor & Converter`;
-      return;
-    }
-    const meta = INFO_PAGES.find(p => p.id === infoPage);
-    document.title = meta ? `${meta.title} · ${base}` : base;
-  }, [infoPage]);
+    applyDocumentMeta(metaForRoute(route));
+  }, [route]);
 
   useEffect(() => {
     if (!hasAnalyticsConsent()) return;
     trackPageView(window.location.pathname, document.title);
-  }, [infoPage]);
+  }, [route]);
+
+  // Deep-link: /?tool=merge etc.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const action = parseToolQuery(window.location.search);
+    if (!action) return;
+    window.history.replaceState({}, '', window.location.pathname || '/');
+    setPendingToolAction(action);
+  }, []);
 
   const resetPdfSession = useCallback(() => {
     setFile(null);
@@ -438,12 +462,13 @@ export default function App() {
   }, [undo, redo, selectedModId, tool]);
 
   // Opening any dialog finishes the edit in progress, so nothing stays "active" behind it.
+  const overlayOpen = route.kind !== 'home';
   useEffect(() => {
     if (!selectedModId) return;
     const dialogOpen =
       !!pendingWordConversion ||
       !!proLimitHit ||
-      !!infoPage ||
+      overlayOpen ||
       isConvertingPdfToWord ||
       mobileMoreOpen ||
       newPdfModal !== 'none';
@@ -452,7 +477,7 @@ export default function App() {
     selectedModId,
     pendingWordConversion,
     proLimitHit,
-    infoPage,
+    overlayOpen,
     isConvertingPdfToWord,
     mobileMoreOpen,
     newPdfModal,
@@ -750,10 +775,58 @@ export default function App() {
     setNewPdfModal('none');
   };
 
+  // Consume CTAs / ?tool= deep-links after handlers exist.
+  useEffect(() => {
+    if (!pendingToolAction) return;
+    const action = pendingToolAction;
+    setPendingToolAction(null);
+
+    if (action === 'edit') {
+      setActiveMainView('pdf');
+      setTool('text');
+      fileInputRef.current?.click();
+      return;
+    }
+    if (action === 'merge') {
+      handleMergePdfs();
+      return;
+    }
+    if (action === 'split') {
+      void handleSplitPdf();
+      return;
+    }
+    if (action === 'rotate') {
+      void handleRotatePdf();
+      return;
+    }
+    if (action === 'pdf-to-word') {
+      void handlePdfToWord();
+      return;
+    }
+    if (action === 'word-to-pdf') {
+      openWordToPdfPicker();
+    }
+    // Handlers are stable enough for this one-shot queue; intentionally omit from deps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingToolAction]);
+
   return (
     <div className="h-screen overflow-hidden bg-[#F5F5F7] text-[#1D1D1F] font-sans flex flex-col" onMouseUp={handlePageMouseUp}>
-      {infoPage && (
-        <InfoPageView pageId={infoPage} onClose={closeInfoPage} />
+      {route.kind === 'info' && (
+        <InfoPageView pageId={route.id} onClose={closeOverlay} />
+      )}
+      {route.kind === 'seo' && (
+        <SeoPageLayout
+          page={route.page}
+          onClose={closeOverlay}
+          onCta={queueToolAction}
+        />
+      )}
+      {route.kind === 'blog-index' && (
+        <BlogIndexPage onClose={closeOverlay} onOpenPost={navigateTo} />
+      )}
+      {route.kind === 'not-found' && (
+        <NotFoundPage onClose={closeOverlay} onNavigate={navigateTo} />
       )}
       {/* PDF to Word Progress Overlay */}
       {isConvertingPdfToWord && (
@@ -981,6 +1054,7 @@ export default function App() {
           <InfoFooterLinks
             className="hidden sm:flex items-center text-[10px] text-[#86868B] ml-1"
             onNavigate={openInfoPage}
+            onNavigatePath={navigateTo}
           />
         </div>
       </header>
@@ -1575,7 +1649,7 @@ export default function App() {
             />
           )}
           {!file ? (
-            <div className="w-full flex flex-col items-center justify-center gap-6">
+            <div className="w-full flex flex-col items-center justify-center gap-8 py-4">
               <div 
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={(e) => {
@@ -1590,7 +1664,7 @@ export default function App() {
                   processUploadedFiles(uploadedFiles);
                 }}
                 className={cn(
-                  "w-full max-w-2xl aspect-[3/4] bg-white rounded-3xl border-2 border-dashed flex flex-col items-center justify-center gap-6 cursor-pointer transition-all group relative",
+                  "w-full max-w-2xl min-h-[320px] sm:min-h-[420px] bg-white rounded-3xl border-2 border-dashed flex flex-col items-center justify-center gap-6 cursor-pointer transition-all group relative px-6",
                   isDragOver 
                     ? "border-blue-500 bg-blue-50/20 scale-[1.01] shadow-2xl" 
                     : "border-[#D2D2D7] hover:border-blue-500 hover:bg-blue-50/10"
@@ -1626,6 +1700,7 @@ export default function App() {
                   )}
                 </div>
               </div>
+              {activeMainView === 'pdf' && <HomeSeoIntro onNavigate={navigateTo} />}
             </div>
           ) : (
             <div className="relative flex flex-col items-center gap-8">
@@ -1780,6 +1855,7 @@ export default function App() {
           <InfoFooterLinks
             className="text-[10px] text-[#86868B]"
             onNavigate={openInfoPage}
+            onNavigatePath={navigateTo}
           />
         </div>
       </footer>

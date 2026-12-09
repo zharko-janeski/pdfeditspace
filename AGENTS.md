@@ -45,7 +45,10 @@ Anyone who needs light PDF markup and conversion in the browser — invoices, fo
 **Other:**
 
 - Info pages: `/usage`, `/terms`, `/privacy` (SPA via `pushState`)
+- SEO landings: `/edit-pdf`, `/merge-pdf`, `/split-pdf`, `/rotate-pdf`, `/pdf-to-word`, `/word-to-pdf`, `/about`, `/contact`
+- Blog: `/blog` + how-to posts under `/blog/...` (content in `src/content/seoPages.ts`)
 - Cookie consent gates Google Analytics + one AdSense sidebar ad
+- Deploy: Vercel Hobby static via `npm run build:vercel` + `vercel.json` (prerendered per-route HTML, `sitemap.xml`, `robots.txt`). Set `VITE_SITE_URL` to the live domain. Keep AdSense env empty until traffic exists.
 
 ## Constraints agents should respect
 

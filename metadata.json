@@ -1,6 +1,6 @@
 {
   "name": "PDF EditSpace: Online Editor & Converter",
-  "description": "A powerful online PDF editor to edit text, images, and layout directly in your browser. Merge, split, and convert PDFs with ease.",
+  "description": "Edit, merge, split and rotate PDFs in your browser, and convert between PDF and Word. Files are processed on your device.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
