@@ -259,6 +259,15 @@ export function InfoPageView({
   );
 }
 
+const MORE_LINKS = [
+  { path: '/terms', label: 'Terms', infoId: 'terms' as InfoPageId },
+  { path: '/privacy', label: 'Privacy', infoId: 'privacy' as InfoPageId },
+  { path: '/about', label: 'About' },
+  { path: '/contact', label: 'Contact' },
+  { path: '/why', label: 'Why PDF EditSpace' },
+];
+
+/** Header/footer nav: How to use · Blog · More (dropdown). */
 export function InfoFooterLinks({
   className,
   onNavigate,
@@ -268,45 +277,84 @@ export function InfoFooterLinks({
   onNavigate: (id: InfoPageId) => void;
   onNavigatePath?: (path: string) => void;
 }) {
-  const extra = [
-    { path: '/about', label: 'About' },
-    { path: '/contact', label: 'Contact' },
-    { path: '/blog', label: 'Blog' },
-  ];
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const moreRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!moreOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [moreOpen]);
+
+  const goPath = (path: string) => {
+    if (onNavigatePath) onNavigatePath(path);
+    else {
+      window.history.pushState({}, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  };
 
   return (
     <nav className={className} aria-label="Legal and help">
-      {INFO_PAGES.map((p, i) => (
-        <React.Fragment key={p.id}>
-          {i > 0 && <span className="text-[#D2D2D7] mx-1.5">·</span>}
-          <a
-            href={p.path}
-            className="hover:text-[#1D1D1F] transition-colors"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate(p.id);
-            }}
+      <a
+        href="/usage"
+        className="hover:text-[#1D1D1F] transition-colors"
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('usage');
+        }}
+      >
+        How to use
+      </a>
+      <span className="text-[#D2D2D7] mx-1.5">·</span>
+      <a
+        href="/blog"
+        className="hover:text-[#1D1D1F] transition-colors"
+        onClick={(e) => {
+          e.preventDefault();
+          goPath('/blog');
+        }}
+      >
+        Blog
+      </a>
+      <span className="text-[#D2D2D7] mx-1.5">·</span>
+      <div className="relative inline-block" ref={moreRef}>
+        <button
+          type="button"
+          className="hover:text-[#1D1D1F] transition-colors"
+          aria-expanded={moreOpen}
+          aria-haspopup="menu"
+          onClick={() => setMoreOpen((o) => !o)}
+        >
+          More
+        </button>
+        {moreOpen && (
+          <div
+            role="menu"
+            className="absolute right-0 bottom-full mb-2 sm:bottom-auto sm:top-full sm:mt-2 sm:mb-0 z-50 min-w-[180px] rounded-2xl border border-[#D2D2D7] bg-white shadow-lg py-2 text-[#424245]"
           >
-            {p.label}
-          </a>
-        </React.Fragment>
-      ))}
-      {onNavigatePath &&
-        extra.map((p) => (
-          <React.Fragment key={p.path}>
-            <span className="text-[#D2D2D7] mx-1.5">·</span>
-            <a
-              href={p.path}
-              className="hover:text-[#1D1D1F] transition-colors"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigatePath(p.path);
-              }}
-            >
-              {p.label}
-            </a>
-          </React.Fragment>
-        ))}
+            {MORE_LINKS.map((item) => (
+              <a
+                key={item.path}
+                role="menuitem"
+                href={item.path}
+                className="block px-4 py-2.5 text-[11px] hover:bg-[#F5F5F7] hover:text-blue-600"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMoreOpen(false);
+                  if (item.infoId) onNavigate(item.infoId);
+                  else goPath(item.path);
+                }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </nav>
   );
 }

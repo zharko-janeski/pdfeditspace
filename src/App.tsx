@@ -30,7 +30,6 @@ import { InfoPageView, InfoFooterLinks, type InfoPageId } from './components/Inf
 import { SeoPageLayout } from './components/SeoPageLayout';
 import { BlogIndexPage } from './components/BlogIndex';
 import { NotFoundPage } from './components/NotFoundPage';
-import { HomeSeoIntro } from './components/HomeSeoIntro';
 import { AdSlot } from './components/AdSlot';
 import { CookieConsent } from './components/CookieConsent';
 import { hasAnalyticsConsent } from './lib/cookieConsent';
@@ -1000,7 +999,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight">PDF EditSpace</h1>
-            <p className="text-xs text-[#86868B]">Professional PDF Editor</p>
+            <p className="text-xs text-[#86868B]">Private PDF editor - processed only in your browser</p>
           </div>
         </div>
 
@@ -1649,7 +1648,7 @@ export default function App() {
             />
           )}
           {!file ? (
-            <div className="w-full flex flex-col items-center justify-center gap-8 py-4">
+            <div className="w-full flex flex-col items-center justify-center gap-6">
               <div 
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={(e) => {
@@ -1664,7 +1663,7 @@ export default function App() {
                   processUploadedFiles(uploadedFiles);
                 }}
                 className={cn(
-                  "w-full max-w-2xl min-h-[320px] sm:min-h-[420px] bg-white rounded-3xl border-2 border-dashed flex flex-col items-center justify-center gap-6 cursor-pointer transition-all group relative px-6",
+                  "w-full max-w-2xl aspect-[3/4] bg-white rounded-3xl border-2 border-dashed flex flex-col items-center justify-center gap-6 cursor-pointer transition-all group relative",
                   isDragOver 
                     ? "border-blue-500 bg-blue-50/20 scale-[1.01] shadow-2xl" 
                     : "border-[#D2D2D7] hover:border-blue-500 hover:bg-blue-50/10"
@@ -1700,7 +1699,6 @@ export default function App() {
                   )}
                 </div>
               </div>
-              {activeMainView === 'pdf' && <HomeSeoIntro onNavigate={navigateTo} />}
             </div>
           ) : (
             <div className="relative flex flex-col items-center gap-8">

@@ -1,16 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import { BLOG_POSTS, type SeoPageDefinition } from '../content/seoPages';
-
-function formatPublishedAt(iso: string): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
+import { BLOG_POSTS, listToolPages, type SeoPageDefinition } from '../content/seoPages';
 
 export function BlogIndex({
   posts = BLOG_POSTS,
@@ -37,7 +27,7 @@ export function BlogIndex({
           <li key={post.path}>
             <a
               href={post.path}
-              className="block group rounded-2xl border border-[#D2D2D7] bg-[#F5F5F7]/px-4 py-3 hover:bg-white transition-colors"
+              className="block group rounded-2xl border border-[#D2D2D7] bg-[#F5F5F7]/px-5 py-5 sm:px-6 sm:py-6 hover:bg-white transition-colors"
               onClick={(e) => {
                 e.preventDefault();
                 if (open) open(post.path);
@@ -47,15 +37,7 @@ export function BlogIndex({
                 }
               }}
             >
-              {post.publishedAt && (
-                <time
-                  dateTime={post.publishedAt}
-                  className="text-[11px] text-[#86868B]"
-                >
-                  {formatPublishedAt(post.publishedAt)}
-                </time>
-              )}
-              <span className="block text-sm font-medium text-[#1D1D1F] group-hover:text-blue-600 mt-0.5">
+              <span className="block text-sm font-medium text-[#1D1D1F] group-hover:text-blue-600">
                 {post.h1}
               </span>
               <span className="block text-sm text-[#424245] mt-1 leading-relaxed line-clamp-2">
@@ -103,6 +85,32 @@ export function BlogIndexPage({
             </button>
           )}
         </div>
+
+        <section className="mb-6" aria-label="PDF tools">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#86868B] mb-2">
+            Tools
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {listToolPages().map((tool) => (
+              <a
+                key={tool.path}
+                href={tool.path}
+                className="text-xs px-4 py-2 rounded-full border border-[#D2D2D7] bg-white text-[#424245] hover:border-blue-500 hover:text-blue-600 transition-colors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const open = onOpenPost ?? onNavigate;
+                  if (open) open(tool.path);
+                  else {
+                    window.history.pushState({}, '', tool.path);
+                    window.dispatchEvent(new PopStateEvent('popstate'));
+                  }
+                }}
+              >
+                {tool.label || tool.h1}
+              </a>
+            ))}
+          </div>
+        </section>
 
         <div className="bg-white rounded-3xl border border-[#D2D2D7] shadow-sm p-6 sm:p-8">
           <BlogIndex
