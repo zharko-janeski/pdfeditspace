@@ -7,16 +7,24 @@ declare global {
 
 let initialized = false;
 
+/**
+ * Official gtag pattern: push `arguments` (not a rest-param array).
+ * Pushing a normal Array can load gtag/js but never send collect hits.
+ */
 export function initGoogleAnalytics(measurementId: string) {
   if (initialized || !measurementId || typeof window === 'undefined') return;
   initialized = true;
 
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag(...args: unknown[]) {
-    window.dataLayer?.push(args);
-  };
-  window.gtag('js', new Date());
-  window.gtag('config', measurementId, { anonymize_ip: true });
+  // Must be a classic function so `arguments` is the GA command object.
+  function gtag(..._args: unknown[]) {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
+  }
+  window.gtag = gtag;
+
+  gtag('js', new Date());
+  gtag('config', measurementId);
 
   const script = document.createElement('script');
   script.async = true;
